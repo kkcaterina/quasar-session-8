@@ -19,6 +19,12 @@ export const useStudentsStore = defineStore('students', () => {
         / total.value) : 0)
   const passedCount = computed(() =>
     students.value.filter(s => s.grade >= PASS_GRADE).length)
+  const failedCount = computed(() =>
+    students.value.filter(s => s.grade < PASS_GRADE).length)
+  const bestStudent = computed(() => {
+    if (!students.value.length) return null
+    return students.value.reduce((best, s) => s.grade > best.grade ? s : best)
+  })
   const busy = computed(() => loading.value || saving.value)
 
   async function loadStudents() {
@@ -66,6 +72,13 @@ export const useStudentsStore = defineStore('students', () => {
     })
   }
 
+  function raiseGrade(id, delta = 5) {
+  const student = students.value.find(s => s.id === id)
+  if (!student || student.grade >= 100) return Promise.resolve(false)
+  const grade = Math.min(100, student.grade + delta)
+  return updateStudent(id, { grade })
+}
+
   function removeStudent(id) {
     return removeStudents([id])
   }
@@ -81,8 +94,8 @@ export const useStudentsStore = defineStore('students', () => {
   
   return {
     students, loading, saving, loaded, error, busy,
-    total, average, passedCount,
+    total, average, passedCount, failedCount, bestStudent,
     loadStudents, addStudent, updateStudent,
-    removeStudent, removeStudents
+    removeStudent, removeStudents, raiseGrade
   }
 })

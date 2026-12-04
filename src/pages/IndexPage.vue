@@ -3,7 +3,7 @@ import { storeToRefs } from 'pinia'
 import { useStudentsStore } from '../stores/students'
 
 const store = useStudentsStore()
-const { students, total, average, passedCount, loading, loaded } = storeToRefs(store)
+const { students, total, average, passedCount, failedCount, bestStudent, loading, loaded } = storeToRefs(store)
 </script>
 
 <template>
@@ -17,6 +17,16 @@ const { students, total, average, passedCount, loading, loaded } = storeToRefs(s
           <div>Всего студентов: {{ total }}</div>
           <div>Средний балл: {{ average }}</div>
           <div>Сдали: {{ passedCount }}</div>
+          <div>Не сдали: {{ failedCount }}</div>
+        </q-card-section>
+      </q-card>
+      <q-card flat bordered class="q-mb-md">
+        <q-card-section>
+          <div class="text-subtitle1 q-mb-sm">Лучший студент</div>
+          <div v-if="bestStudent">
+            {{ bestStudent.name }} — оценка <b>{{ bestStudent.grade }}</b>
+          </div>
+          <div v-else class="text-grey">Пока нет студентов</div>
         </q-card-section>
       </q-card>
       <q-list bordered separator>
